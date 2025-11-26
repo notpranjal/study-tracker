@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Schedule - Smart Study Planner{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="display-5"><i class="fas fa-calendar-alt"></i> My Study Schedule</h1>
+</div>
+
+<div class="row mb-3">
+    <div class="col-md-12">
+        <a href="{{ url_for('generate_schedule') }}" class="btn btn-primary">
+            <i class="fas fa-magic"></i> Generate New Schedule
+        </a>
+        <a href="{{ url_for('calendar_page') }}" class="btn btn-success">
+            <i class="fab fa-google"></i> Sync to Google Calendar
+        </a>
+    </div>
+</div>
+
+{% if sessions %}
+    <div class="row">
+        {% for session in sessions %}
+        <div class="col-md-6 mb-3">
+            <div class="card shadow-sm schedule-card" 
+                 style="border-left: 4px solid {% if (session.priority is defined and session.priority >= 4) or (session.get and session.get('priority',0) >= 4) %}red{% elif (session.priority is defined and session.priority >= 3) or (session.get and session.get('priority',0) >= 3) %}orange{% else %}green{% endif %};">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="card-title mb-0">
+                            {{ session.topic.subject.name if session.topic and session.topic.subject else session.get('subject_name', 'N/A') }}
+                        </h5>
+                        <span class="badge bg-primary">{{ session.priority if session.priority is defined else session.get('priority', 0) }}/5</span>
+                    </div>
+                    <h6 class="text-muted">{{ session.topic.name if session.topic else session.get('topic_name', 'N/A') }}</h6>
+                    <p class="mb-2">
+                        <i class="fas fa-calendar"></i> 
+                        <strong>
+                            {%- if session.get('formatted_time') -%}
+                                {{ session.formatted_time }}
+                            {%- else -%}
+                                {%- if session.scheduled_time is string -%}
+                                    {{ session.scheduled_time }}
+                                {%- elif session.scheduled_time -%}
+                                    {{ session.scheduled_time.strftime('%Y-%m-%d %H:%M') }}
+                                {%- else -%}
+                                    N/A
+                                {%- endif -%}
+                            {%- endif -%}
+                        </strong>
+                    </p>
+                    <p class="mb-2">
+                        <i class="fas fa-clock"></i> 
+                        <strong>
+                            {%- if session.get('formatted_time_short') -%}
+                                {{ session.formatted_time_short }}
+                            {%- else -%}
+                                {%- if session.scheduled_time is string -%}
+                                    {{ session.scheduled_time }}
+                                {%- elif session.scheduled_time -%}
+                                    {{ session.scheduled_time.strftime('%H:%M') }}
+                                {%- else -%}
+                                    N/A
+                                {%- endif -%}
+                            {%- endif -%}
+                        </strong>
+                    </p>
+                    <p class="mb-3">
+                        <i class="fas fa-hourglass-half"></i> 
+                        Duration: <strong>{{ session.duration if session.duration is defined else session.get('duration', 0) }}h</strong>
+                    </p>
+                    <div class="d-grid">
+                        <a href="{{ url_for('complete_session', session_id=session.id if session.id is defined else session.get('id', 0)) }}" 
+                           class="btn btn-success btn-sm"
+                           onclick="return confirm('Mark this session as complete?')">
+                            <i class="fas fa-check"></i> Mark Complete
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i></i> No sessions scheduled. 
+        <a href="{{ url_for('generate_schedule') }}" class="alert-link">Generate a schedule</a> to get started!
+    </div>
+{% endif %}
+{% endblock %}
+
+

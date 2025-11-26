@@ -1,0 +1,294 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Smart Study Planner{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stat-card {
+        transition: transform 0.2s;
+    }
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+    .progress-ring {
+        width: 150px;
+        height: 150px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="display-5"><i class="fas fa-tachometer-alt"></i> Dashboard</h1>
+    <p class="lead">Welcome back, {{ current_user.username }}!</p>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-0">Total Sessions</h6>
+                        <h2 class="mb-0">{{ total_tasks }}</h2>
+                    </div>
+                    <i class="fas fa-tasks fa-3x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-0">Completed</h6>
+                        <h2 class="mb-0">{{ total_completed }}</h2>
+                    </div>
+                    <i class="fas fa-check-circle fa-3x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-0">Completion Rate</h6>
+                        <h2 class="mb-0">{{ completion_rate }}%</h2>
+                    </div>
+                    <i class="fas fa-percentage fa-3x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-0">Subjects</h6>
+                        <h2 class="mb-0">{{ subjects|length }}</h2>
+                    </div>
+                    <i class="fas fa-book fa-3x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Chart Section -->
+    <div class="col-lg-8 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Weekly Productivity</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div style="flex:1">
+                        <canvas id="productivityChart" height="100"></canvas>
+                    </div>
+                    <div style="width:180px; margin-left:20px;">
+                        <div class="card text-center bg-light p-3">
+                            <h6 class="mb-2">Overall Progress</h6>
+                            <div style="position:relative; display:inline-block;">
+                                <canvas id="progressChart" width="150" height="150" class="progress-ring"></canvas>
+                                <div id="progressPercent" style="position:absolute; left:0; top:0; width:150px; height:150px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:20px;">{{ completion_rate }}%</div>
+                            </div>
+                            <p class="small text-muted mt-2 mb-0">Completed tasks vs Remaining</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Upcoming Sessions -->
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-clock"></i> Upcoming Sessions</h5>
+            </div>
+            <div class="card-body">
+                {% if upcoming_sessions %}
+                    <div class="list-group">
+                        {% for session in upcoming_sessions %}
+                        <div class="list-group-item">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">{{ session.topic.subject.name if session.topic and session.topic.subject else session.get('subject_name', 'N/A') }}</h6>
+                                <small>
+                                    {%- if session.get('formatted_time') -%}
+                                        {{ session.formatted_time }}
+                                    {%- else -%}
+                                        {%- if session.scheduled_time is string -%}
+                                            {{ session.scheduled_time }}
+                                        {%- elif session.scheduled_time -%}
+                                            {{ session.scheduled_time.strftime('%Y-%m-%d %H:%M') }}
+                                        {%- else -%}
+                                            N/A
+                                        {%- endif -%}
+                                    {%- endif -%}
+                                </small>
+                            </div>
+                            <p class="mb-1 small">{{ session.topic.name if session.topic else session.get('topic_name', 'N/A') }}</p>
+                            <small>Duration: {{ session.duration or session.get('duration', 0) }}h</small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-center text-muted">No upcoming sessions</p>
+                    <a href="{{ url_for('generate_schedule') }}" class="btn btn-primary btn-sm w-100">
+                        Generate Schedule
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Reminders Card -->
+        <div class="card shadow mt-3">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="fas fa-bell"></i> Reminders (next 24h)</h5>
+            </div>
+            <div class="card-body">
+                {% if reminders %}
+                    <ul class="list-unstyled mb-0">
+                        {% for r in reminders %}
+                        <li class="mb-2">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <strong>{{ r.get('subject_name') or (r.topic.subject.name if r.topic and r.topic.subject else 'N/A') }}</strong>
+                                    <div class="small text-muted">{{ r.get('topic_name') or (r.topic.name if r.topic else 'N/A') }}</div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="small">{{ r.get('formatted_time') if r.get('formatted_time') else (r.scheduled_time.strftime('%I:%M %p') if r.scheduled_time and not (r.scheduled_time is string) else r.scheduled_time) }}</div>
+                                    <div class="small text-muted">{{ r.get('duration', r.duration if r.duration is defined else 0) }}h</div>
+                                </div>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-center text-muted mb-0">No reminders in the next 24 hours</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mt-3">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-bolt"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('subjects') }}" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-plus"></i> Add Subject
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('generate_schedule') }}" class="btn btn-outline-success w-100">
+                            <i class="fas fa-magic"></i> Generate Schedule
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('view_schedule') }}" class="btn btn-outline-info w-100">
+                            <i class="fas fa-calendar-alt"></i> View Schedule
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <button id="sendRemindersBtn" class="btn btn-outline-warning w-100">
+                            <i class="fas fa-envelope"></i> Send Reminders
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Check if Chart.js is available
+    if (typeof Chart !== 'undefined') {
+        // Productivity Chart
+        const ctx = document.getElementById('productivityChart').getContext('2d');
+        const productivityData = {{ daily_productivity | tojson }};
+        
+        const chart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: Object.keys(productivityData),
+                datasets: [{
+                    label: 'Sessions Completed',
+                    data: Object.values(productivityData),
+                    backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+
+        // Progress (Doughnut) Chart
+        try {
+            const progressCtx = document.getElementById('progressChart').getContext('2d');
+            const completionRate = Number({{ completion_rate | default(0) }});
+            const remaining = Math.max(0, 100 - completionRate);
+
+            const progressChart = new Chart(progressCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Completed', 'Remaining'],
+                    datasets: [{
+                        data: [completionRate, remaining],
+                        backgroundColor: ['rgba(40, 167, 69, 0.9)', 'rgba(220,220,220,0.6)'],
+                        borderColor: ['rgba(40, 167, 69, 1)', 'rgba(220,220,220,1)'],
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: false,
+                    cutout: '70%'
+                }
+            });
+        } catch (e) {
+            console.error('Progress chart error', e);
+        }
+    } else {
+        // Fallback if Chart.js is not available
+        document.getElementById('productivityChart').innerHTML = '<p class="text-center text-muted">Chart library not available. Install requirements to enable charts.</p>';
+    }
+    
+    // Send reminders
+    document.getElementById('sendRemindersBtn').addEventListener('click', function() {
+        fetch('/send_reminders')
+            .then(response => response.json())
+            .then(data => {
+                alert(data.message || 'Reminders sent successfully!');
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error sending reminders');
+            });
+    });
+</script>
+{% endblock %}
+

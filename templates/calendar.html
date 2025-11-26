@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Calendar Integration - Smart Study Planner{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="display-5"><i class="fab fa-google"></i> Google Calendar Integration</h1>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card shadow">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-sync"></i> Sync Your Study Sessions</h5>
+                <p class="card-text">
+                    Connect your Google Calendar and automatically sync all your study sessions. 
+                    You'll receive reminders and can view your sessions in your Google Calendar app.
+                </p>
+                
+                <hr>
+                
+                <div id="syncStatus"></div>
+                
+                <div class="d-grid gap-2">
+                    <button id="syncBtn" class="btn btn-success btn-lg">
+                        <i class="fab fa-google"></i> Sync to Google Calendar
+                    </button>
+                </div>
+                
+                <div class="alert alert-info mt-4">
+                    <i class="fas fa-info-circle"></i> 
+                    <strong>Note:</strong> You'll be redirected to Google to authorize the application. 
+                    This will allow us to create calendar events for your study sessions.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('syncBtn').addEventListener('click', async function() {
+    const btn = this;
+    const statusDiv = document.getElementById('syncStatus');
+    
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Syncing...';
+    
+    try {
+        const response = await fetch('/sync_calendar');
+        const data = await response.json();
+        
+        if (data.auth_required) {
+            // Redirect to Google OAuth
+            window.location.href = data.auth_url;
+        } else if (data.success) {
+            statusDiv.innerHTML = `<div class="alert alert-success mt-3"><i class="fas fa-check-circle"></i> ${data.message}</div>`;
+        } else {
+            statusDiv.innerHTML = `<div class="alert alert-danger mt-3"><i class="fas fa-exclamation-triangle"></i> ${data.error || 'Error syncing calendar'}</div>`;
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        statusDiv.innerHTML = '<div class="alert alert-danger mt-3"><i class="fas fa-exclamation-triangle"></i> Error connecting to calendar. Please try again.</div>';
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fab fa-google"></i> Sync to Google Calendar';
+    }
+});
+</script>
+{% endblock %}
+
+

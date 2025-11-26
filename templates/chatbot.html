@@ -1,0 +1,44 @@
+<div class="chatbot-container">
+    <button class="chatbot-toggle" id="chatbotToggle">
+        <i class="fas fa-robot fa-2x"></i>
+    </button>
+    
+    <div class="chatbot-window" id="chatbotWindow">
+        <div class="chatbot-header">
+            <h6 class="mb-0">
+                <i class="fas fa-robot"></i> Study Assistant
+            </h6>
+            <button class="btn btn-sm text-white" id="chatbotClose">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="chatbot-body" id="chatbotBody">
+            <div class="chatbot-message bot">
+                Hello! I'm your study assistant. I can help you with:
+                <ul class="mb-0 mt-2">
+                    <li>Today's schedule</li>
+                    <li>Upcoming exams</li>
+                    <li>Progress tracking</li>
+                    <li>Next study topics</li>
+                </ul>
+                <br>
+                Try asking: "Show today's schedule" or "What should I study next?"
+            </div>
+        </div>
+        
+        <div class="chatbot-footer">
+            <form id="chatbotForm">
+                <div class="input-group">
+                    <input type="text" class="form-control chatbot-input" 
+                           id="chatbotInput" placeholder="Ask me anything...">
+                    <button class="btn btn-primary" type="submit">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+

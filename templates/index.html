@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Smart Study Planner{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto text-center">
+        <div class="hero-section">
+            <h1 class="display-4 fw-bold mb-4">
+                <i class="fas fa-brain text-primary"></i> Smart Study Planner
+            </h1>
+            <p class="lead mb-4">
+                An intelligent study planning system powered by AI algorithms to help you manage your time efficiently and boost productivity.
+            </p>
+            
+            {% if not current_user.is_authenticated %}
+            <div class="d-grid gap-2 d-md-flex justify-content-md-center mb-5">
+                <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-user-plus"></i> Get Started
+                </a>
+                <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-lg">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </a>
+            </div>
+            {% else %}
+            <div class="d-grid gap-2 d-md-flex justify-content-md-center mb-5">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="row mt-5">
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="fas fa-calendar-check fa-3x text-primary mb-3"></i>
+                        <h5 class="card-title">Smart Scheduling</h5>
+                        <p class="card-text">AI-powered algorithm generates optimized study plans based on difficulty, deadlines, and available hours.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="fas fa-chart-line fa-3x text-success mb-3"></i>
+                        <h5 class="card-title">Progress Tracking</h5>
+                        <p class="card-text">Visual dashboard with charts and analytics to track your productivity and completion rates.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="fas fa-robot fa-3x text-info mb-3"></i>
+                        <h5 class="card-title">AI Assistant</h5>
+                        <p class="card-text">Natural language chatbot to manage your schedule and answer questions about your study plan.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-5">
+            <div class="col-md-6 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="fas fa-envelope fa-3x text-warning mb-3"></i>
+                        <h5 class="card-title">Email Reminders</h5>
+                        <p class="card-text">Automatic email notifications for upcoming study sessions to keep you on track.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="fab fa-google fa-3x text-danger mb-3"></i>
+                        <h5 class="card-title">Calendar Integration</h5>
+                        <p class="card-text">Sync your study sessions with Google Calendar for seamless scheduling management.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
